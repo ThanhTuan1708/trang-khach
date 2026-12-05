@@ -1,0 +1,29 @@
+CHẠY TRANG KHÁCH TRÊN MÁY MAC (Mac làm máy chủ)
+================================================
+
+CÁCH NHANH
+  1. Cắm ổ FLYCAM vào Mac.
+  2. Mở Finder > FLYCAM > 2 CONG CU SU KIEN > CHIA SE QR > TRANG KHACH
+  3. Bấm đúp "CHAY TRANG KHACH TREN MAC.command"
+     - Lần đầu: tự cài Python riêng (~/.venvs/trang-khach) + thư viện + cloudflared, mất vài phút, cần Internet.
+     - Xong sẽ in ra link: trang quản lý, link cô dâu chú rể, link khách mời
+       (cũng ghi vào DU_LIEU/link_hien_tai.txt).
+  4. Gửi link cho khách. Giữ cửa sổ Terminal mở.
+
+NẾU BẤM ĐÚP KHÔNG CHẠY (macOS chặn)
+  Mở Terminal (Cmd + Space, gõ Terminal), dán lệnh:
+
+    bash "/Volumes/FLYCAM/2 CONG CU SU KIEN/CHIA SE QR/TRANG KHACH/CHAY TRANG KHACH TREN MAC.command"
+
+  Máy báo chưa có Python: cài từ https://www.python.org/downloads/macos/
+  (hoặc chạy: xcode-select --install), rồi chạy lại.
+  Máy không tải được cloudflared: có Homebrew thì chạy  brew install cloudflared  rồi chạy lại.
+
+LƯU Ý
+  - Link ...trycloudflare.com ĐỔI mỗi lần chạy lại: chạy lại thì gửi link mới cho khách.
+  - Mac phải bật, cắm sạc, KHÔNG gập máy (gập là ngủ, trang tắt). Kịch bản đã chặn Mac tự ngủ khi đang chạy.
+  - Tắt trang: Ctrl + C hoặc đóng cửa sổ Terminal. Tắt trang rồi mới tháo ổ (Finder > Eject).
+  - Mật khẩu trang quản lý: dòng "Mật khẩu" trong DU_LIEU/may_chu_nhat_ky.txt (đổi trong trang quản lý > Cài đặt chung).
+    Quên mật khẩu: tắt trang rồi chạy trong Terminal:
+      ~/.venvs/trang-khach/bin/python "/Volumes/FLYCAM/2 CONG CU SU KIEN/CHIA SE QR/TRANG KHACH/TRANG/may_chu.py" --doi-mat-khau
+  - Muốn link cố định (vd anh.loopproduction.vn): cần chuyển DNS tên miền sang Cloudflare, hỏi Claude.

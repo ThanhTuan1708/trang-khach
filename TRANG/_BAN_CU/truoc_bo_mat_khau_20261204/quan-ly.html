@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Quản lý trang khách</title>
+<link rel="icon" href="/tinh/logo-bieu-tuong.png">
+<link rel="stylesheet" href="/tinh/phong.css">
+<style>
+  /* Cùng phong cách trang khách: trắng + xanh bạc hà, chữ có chân viết hoa, nút đen góc vuông, nhấn xanh rêu */
+  :root {
+    --bg: #F6F8F6; --paper: #FFFFFF; --line: #E2E4E2; --text: #2B2B2B; --muted: #8C8C8C;
+    --gold: #CE8F22; --soft: #F1F8F3; --accent: #141414; --on-accent: #FFFFFF; --ink: #141414;
+    --red: #A2483B; --green: #295338;
+    --serif: "Cormorant Garamond", "Cormorant", "Noto Serif Display", "Noto Serif", "Times New Roman", Times, serif;
+    --sans: "Lato", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body { font-family: var(--sans); font-size: 14.5px; -webkit-font-smoothing: antialiased; }
+  button, input, textarea, select { font-family: inherit; font-size: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  a { color: inherit; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; text-transform: uppercase; letter-spacing: .06em; color: var(--ink); }
+  .top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: rgba(255,255,255,.96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .top .ten { flex: 1; font-size: 11.5px; font-weight: 700; letter-spacing: 3.5px; text-transform: uppercase; color: var(--gold); }
+  .top .ten b { color: var(--text); letter-spacing: 1px; text-transform: none; font-size: 14px; margin-left: 8px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 20px 60px; }
+  .card { background: var(--paper); border: 1px solid var(--line); padding: 22px 24px; }
+  .card + .card { margin-top: 16px; }
+  .card h2 { font-size: 24px; margin-bottom: 12px; }
+  .card h3 { font-size: 19px; margin: 18px 0 8px; }
+  .nho { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .btn { height: 40px; padding: 0 16px; border: 1px solid var(--ink); background: var(--paper); font-weight: 400; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; text-decoration: none; }
+  .btn.chinh { background: var(--accent); border: 1px solid var(--accent); color: var(--on-accent); }
+  .btn.vang { background: var(--gold); border: 1px solid var(--gold); color: #fff; }
+  .btn.do { border-color: var(--red); color: var(--red); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .hang { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  label.o { display: block; margin-top: 12px; font-size: 12px; font-weight: 700; letter-spacing: .4px; color: var(--muted); }
+  label.o input, label.o select, label.o textarea { display: block; width: 100%; margin-top: 5px; height: 42px; padding: 0 12px; border: 1px solid #D4D4D4; background: #fff; font-weight: 500; font-size: 14.5px; letter-spacing: 0; color: var(--text); }
+  label.o textarea { height: 76px; padding: 10px 12px; resize: vertical; }
+  label.o input:focus, label.o select:focus, label.o textarea:focus { outline: none; border-style: solid; border-color: var(--gold); }
+  label.chk { display: flex; gap: 8px; align-items: center; margin-top: 14px; font-weight: 600; }
+  .luoi2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  @media (max-width: 700px) { .luoi2 { grid-template-columns: 1fr; } }
+  .loi { color: var(--red); font-size: 13px; min-height: 18px; margin-top: 8px; }
+  .ok { color: var(--green); }
+
+  .duan { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .duan .card { cursor: pointer; }
+  .duan .card:hover { border-color: var(--gold); }
+  .duan h3 { margin: 0; font-size: 22px; }
+  .so { display: flex; gap: 14px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+  .so b { color: var(--text); font-size: 15px; }
+  .so b.vang { color: var(--gold); }
+
+  .tabs { display: flex; gap: 6px; margin: 18px 0 14px; border-bottom: 1px dashed var(--line); }
+  .tab { padding: 10px 14px; border: 0; background: none; font-weight: 700; font-size: 13.5px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab.on { color: var(--text); border-bottom-color: var(--gold); }
+  .chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+  .chip { height: 32px; padding: 0 12px; border: 1px solid var(--line); background: transparent; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .chip span { color: var(--muted); font-weight: 500; margin-left: 4px; }
+  .chip.on { background: var(--accent); border: 1px solid var(--accent); color: var(--on-accent); }
+  .chip.on span { color: var(--on-accent); opacity: .7; }
+
+  table { width: 100%; border-collapse: collapse; }
+  td, th { text-align: left; padding: 9px 8px; border-bottom: 1px dashed #E3DAC6; vertical-align: top; font-size: 13.5px; }
+  th { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+  tr.dong { cursor: pointer; }
+  tr.dong:hover td { background: #F6F0E2; }
+  td img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; background: #EDE5D3; display: block; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; background: #ECE5D5; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .pill.vang { background: var(--soft); color: #6E5426; } .pill.xanh { background: #E4EDDF; color: #3E6646; } .pill.do { background: #F3DDD8; color: #8A3B30; }
+  .muc { display: inline-block; width: 22px; height: 22px; border-radius: 50%; text-align: center; line-height: 22px; font-size: 11px; font-weight: 800; color: #fff; background: var(--green); }
+  .muc.B { background: #A07A33; } .muc.C { background: var(--red); }
+  .gc { font-family: var(--serif); font-style: italic; font-size: 16px; white-space: pre-wrap; word-break: break-word; }
+
+  .ct { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .ct { grid-template-columns: 1fr; } }
+  .khung { position: relative; background: #EDE5D3; border-radius: 10px; overflow: hidden; }
+  .khung img { display: block; width: 100%; }
+  .khung .v { position: absolute; border: 2px dashed var(--gold); box-shadow: 0 0 0 2px rgba(255,253,248,.85); background: rgba(155,122,62,.14); }
+  .khung .v b { position: absolute; left: -2px; top: -22px; padding: 1px 7px; border-radius: 6px; background: var(--gold); color: #fff; font-size: 11px; }
+  .bans { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; margin: 0; font-size: 13.5px; }
+  dt { color: var(--muted); font-weight: 600; } dd { margin: 0; word-break: break-word; }
+  .ls { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+  .linkhop { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+  .linkhop input { flex: 1; height: 38px; padding: 0 10px; border-radius: 10px; border: 1px dashed var(--line); background: var(--bg); font-size: 13px; }
+  .qr { width: 180px; height: 180px; padding: 6px; background: #fff; border-radius: 10px; border: 1px dashed var(--line); }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  .pinto { margin: 12px 0; padding: 14px; border-radius: 12px; background: var(--soft); border: 1px dashed var(--gold); text-align: center; }
+  .pinto b { display: block; font-size: 34px; letter-spacing: 10px; margin-top: 4px; }
+  .anhs { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+  .anhs div { position: relative; }
+  .anhs img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: #EDE5D3; display: block; }
+  .anhs span { position: absolute; right: 4px; bottom: 4px; padding: 1px 7px; border-radius: 999px; background: rgba(31,32,34,.65); color: #fff; font-size: 11px; font-weight: 700; }
+  .thanh { height: 8px; border-radius: 4px; background: #E3DAC6; overflow: hidden; margin-top: 8px; }
+  .thanh i { display: block; height: 100%; background: var(--gold); transition: width .4s; }
+  .canh { padding: 10px 12px; border-radius: 10px; background: #F3DDD8; color: #8A3B30; font-size: 13px; margin-top: 10px; }
+  #toast { position: fixed; left: 50%; bottom: 24px; z-index: 60; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: .25s; padding: 12px 18px; border-radius: 14px; background: var(--ink); color: #FAF7F0; font-size: 14px; max-width: 90vw; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+
+<div class="top"><div class="ten">Trang khách · Quản lý<b id="topTen"></b></div>
+  <button class="btn" id="nutChung" type="button" hidden>Cài đặt chung</button>
+  <button class="btn" id="nutRa" type="button" hidden>Đăng xuất</button></div>
+
+<div class="wrap">
+  <!-- Đăng nhập -->
+  <div class="card" id="vVao" hidden style="max-width:420px;margin:40px auto">
+    <h2>Đăng nhập</h2>
+    <p class="nho">Mật khẩu được in ra cửa sổ máy chủ lần chạy đầu tiên.</p>
+    <label class="o">Mật khẩu<input type="password" id="mk" autocomplete="current-password"></label>
+    <div class="loi" id="mkLoi"></div>
+    <button class="btn chinh" id="mkGo" type="button">Vào</button>
+  </div>
+
+  <!-- Danh sách dự án -->
+  <div id="vTong" hidden>
+    <div class="hang" style="justify-content:space-between;margin-bottom:14px">
+      <h1 style="font-size:32px">Dự án</h1>
+      <button class="btn chinh" id="nutTao" type="button">+ Tạo dự án</button>
+    </div>
+    <div class="canh" id="canhMat" hidden>Tìm ảnh bằng khuôn mặt đang TẮT trên máy này (thiếu opencv). Dự án đặt “khách mời chỉ xem ảnh có mặt mình” thì khách mời sẽ không thấy ảnh nào.</div>
+    <div class="card" id="fTao" hidden style="margin:14px 0">
+      <h2>Dự án mới</h2>
+      <div class="luoi2">
+        <label class="o">Tên cô dâu<input id="tCoDau" maxlength="60"></label>
+        <label class="o">Tên chú rể<input id="tChuRe" maxlength="60"></label>
+        <label class="o">Ngày cưới (hiện trên trang)<input id="tNgay" maxlength="40" placeholder="vd 28 . 11 . 2026"></label>
+        <label class="o">Thư mục ảnh giao (trên máy chạy trang)<input id="tThuMuc" placeholder="dán đường dẫn thư mục"></label>
+      </div>
+      <p class="nho">Ảnh trong thư mục chỉ được ĐỌC để tạo ảnh xem 2048 px; không ghi, không đổi tên ảnh gốc.</p>
+      <div class="loi" id="tLoi"></div>
+      <div class="hang"><button class="btn chinh" id="tGo" type="button">Tạo và nhập ảnh</button><button class="btn" id="tHuy" type="button">Thôi</button></div>
+    </div>
+    <div class="duan" id="dsDuAn"></div>
+  </div>
+
+  <!-- Cài đặt chung -->
+  <div id="vChung" hidden>
+    <div class="card">
+      <h2>Cài đặt chung</h2>
+      <label class="o">Tên thương hiệu (chân trang khách)<input id="cThuongHieu" maxlength="60"></label>
+      <label class="o">Liên hệ (chân trang khách; các phần cách nhau bằng dấu •)<input id="cLienHe" maxlength="300"></label>
+      <div class="hang" style="margin-top:14px"><button class="btn chinh" id="cLuu" type="button">Lưu</button><button class="btn" id="cVe" type="button">Quay lại</button></div>
+      <h3>Đổi mật khẩu</h3>
+      <div class="luoi2">
+        <label class="o">Mật khẩu hiện tại<input type="password" id="cMkCu" autocomplete="current-password"></label>
+        <label class="o">Mật khẩu mới (ít nhất 8 ký tự)<input type="password" id="cMkMoi" autocomplete="new-password"></label>
+      </div>
+      <div class="loi" id="cLoi"></div>
+      <button class="btn" id="cDoiMk" type="button">Đổi mật khẩu</button>
+    </div>
+    <div class="card">
+      <h2>Thanh toán &amp; in ảnh</h2>
+      <p class="nho">Khách đặt in trên trang khách, quét mã QR chuyển khoản (chuẩn VietQR: app ngân hàng nào cũng quét được, tiền vào thẳng tài khoản dưới, không qua cổng thanh toán, không phí).</p>
+      <div class="luoi2">
+        <label class="o">Ngân hàng nhận tiền<select id="tNganHang"></select></label>
+        <label class="o">Số tài khoản<input id="tSoTk" maxlength="24" inputmode="numeric"></label>
+        <label class="o">Chủ tài khoản (hiện cho khách)<input id="tTenTk" maxlength="60"></label>
+        <label class="o">Xác nhận tiền vào
+          <select id="tCheDo"><option value="gia_lap">Giả lập (demo: khách bấm “ngân hàng báo có”)</option><option value="that">Thật (studio bấm “Đã nhận tiền” / dịch vụ báo có)</option></select></label>
+        <label class="o">Phí giao tận nơi (đ, 0 = báo sau)<input id="tPhiGiao" type="number" min="0" max="1000000" step="1000"></label>
+      </div>
+      <label class="o">Bảng giá in (mỗi dòng: tên cỡ ảnh | giá)<textarea id="tBangGia" rows="4" placeholder="Ảnh 13x18 cm | 5000"></textarea></label>
+      <div class="loi" id="tLoiTT"></div>
+      <div class="hang"><button class="btn chinh" id="tLuuTT" type="button">Lưu thanh toán</button><span class="nho" id="tThuQr"></span></div>
+      <h3>Tự xác nhận bằng dịch vụ ngân hàng (sau này)</h3>
+      <p class="nho">Dịch vụ báo biến động số dư (Casso, SePay…) gọi <code>POST /api/ngan-hang/bao-co</code> với <code>Authorization: Bearer &lt;khoá&gt;</code>, thân JSON <code>{"noi_dung": "...", "so_tien": 50000}</code>. Trang tìm mã LPxxxxxx trong nội dung, đủ tiền thì tự xác nhận.</p>
+      <div class="pinto" id="tKhoaMoi" hidden>Khoá báo có (chỉ hiện lần này)<b id="tKhoa" style="font-size:15px;letter-spacing:1px;word-break:break-all"></b></div>
+      <button class="btn" id="tTaoKhoa" type="button">Tạo khoá báo có</button> <span class="nho" id="tCoKhoa"></span>
+    </div>
+    <div class="card">
+      <h2>Máy sửa (Loop trên Mac)</h2>
+      <p class="nho" id="mTT"></p>
+      <label class="chk"><input type="checkbox" id="mDung"> Tạm dừng tất cả: máy không nhận việc mới (việc đang dựng vẫn làm xong)</label>
+      <h3>Khoá của máy sửa</h3>
+      <p class="nho">Máy sửa trên Mac tự gọi ra trang này để lấy việc, bằng khoá này. Tạo khoá mới thì khoá cũ hết dùng.</p>
+      <div class="pinto" id="mKhoaMoi" hidden>Khoá mới (chỉ hiện lần này): dán vào <code>MAY SUA/cau_hinh.json</code> trên Mac<b id="mKhoa" style="font-size:15px;letter-spacing:1px;word-break:break-all"></b></div>
+      <button class="btn" id="mTaoKhoa" type="button">Tạo khoá mới</button>
+      <h3>Quyền tự động theo từng loại sửa</h3>
+      <p class="nho">Chờ duyệt: máy dựng bản nháp, studio duyệt mới gửi khách · Tự gửi: máy tự kiểm đạt thì gửi luôn · Làm tay: máy không làm.
+        Yêu cầu có ghi chú của khách luôn chờ duyệt. Việc mức C luôn làm tay.</p>
+      <table><tbody id="mQuyen"></tbody></table>
+      <div class="loi" id="mLoi"></div>
+      <button class="btn chinh" id="mLuu" type="button">Lưu quyền</button>
+    </div>
+  </div>
+
+  <!-- Một dự án -->
+  <div id="vDuAn" hidden>
+    <div class="hang" style="justify-content:space-between">
+      <div><a href="#" class="nho" id="veTong">← Tất cả dự án</a><h1 style="font-size:34px;margin-top:4px" id="daTen"></h1><div class="nho" id="daNgay"></div></div>
+      <div class="so" id="daSo"></div>
+    </div>
+    <div class="tabs">
+      <button class="tab on" data-t="yc" type="button">Yêu cầu sửa</button>
+      <button class="tab" data-t="anh" type="button">Ảnh, khen, album</button>
+      <button class="tab" data-t="in" type="button">Đơn in &amp; thanh toán</button>
+      <button class="tab" data-t="cd" type="button">Link, cài đặt</button>
+    </div>
+
+    <div id="tabIn" hidden>
+      <div class="card">
+        <div class="hang" style="justify-content:space-between"><h2 style="margin:0">Chờ chuyển khoản</h2><span class="nho" id="ttCheDo"></span></div>
+        <p class="nho">Khách quét mã QR chuyển khoản (nội dung có mã LPxxxxxx). Xem app ngân hàng thấy tiền vào thì bấm “Đã nhận tiền”.
+          “Giả lập” = giả như ngân hàng báo có, chỉ để thử / demo.</p>
+        <table><thead><tr><th>Mã</th><th>Số tiền</th><th>Người đặt</th><th>Tạo lúc</th><th></th></tr></thead><tbody id="ttBang"></tbody></table>
+        <div class="nho" id="ttRong" style="padding:14px;text-align:center" hidden>Không có lượt nào đang chờ tiền.</div>
+      </div>
+      <div class="card">
+        <div class="hang" style="justify-content:space-between"><h2 style="margin:0">Đơn in</h2><a class="btn" id="inCsv" download>Tải danh sách in (.csv)</a></div>
+        <div class="chips" id="inLoc" style="margin-top:12px"></div>
+        <table><thead><tr><th></th><th>Ảnh</th><th>In</th><th>Người nhận</th><th>Nhận ảnh</th><th>Trạng thái</th><th></th></tr></thead><tbody id="inBang"></tbody></table>
+        <div class="nho" id="inRong" style="padding:14px;text-align:center" hidden>Chưa có đơn in nào.</div>
+      </div>
+      <div class="card">
+        <h2>Đã nhận tiền</h2>
+        <table><thead><tr><th>Mã</th><th>Số tiền</th><th>Xác nhận</th><th>Ghi</th></tr></thead><tbody id="ttDaBang"></tbody></table>
+      </div>
+    </div>
+
+    <div id="tabYc">
+      <div class="chips" id="ycLoc"></div>
+      <div class="card" style="padding:6px 10px"><table><thead><tr><th></th><th>Ảnh</th><th>Mức</th><th>Yêu cầu</th><th>Ai gửi</th><th>Trạng thái</th></tr></thead><tbody id="ycBang"></tbody></table>
+        <div class="nho" id="ycRong" style="padding:20px;text-align:center" hidden>Không có yêu cầu nào ở mục này.</div></div>
+    </div>
+
+    <div id="tabYcCt" hidden>
+      <a href="#" class="nho" id="veYc">← Danh sách yêu cầu</a>
+      <div class="ct" style="margin-top:10px">
+        <div>
+          <div class="khung" id="ctKhung"><img id="ctImg" alt=""></div>
+          <div class="bans" id="ctBans"></div>
+          <div class="nho" id="ctBanGhi" style="margin-top:6px"></div>
+        </div>
+        <div class="card">
+          <div class="hang" style="justify-content:space-between"><h2 style="margin:0" id="ctTieuDe"></h2><span id="ctTT"></span></div>
+          <dl style="margin-top:12px" id="ctDl"></dl>
+          <div class="gc" id="ctGhiChu" style="margin-top:10px"></div>
+          <div class="hang" id="ctHd" style="margin-top:16px"></div>
+          <div id="ctTuChoi" hidden style="margin-top:10px">
+            <label class="o">Lời nhắn cho khách (vì sao không sửa)<textarea id="ctLoiNhan" maxlength="300"></textarea></label>
+            <div class="hang" style="margin-top:8px"><button class="btn do" id="ctTuChoiGo" type="button">Xác nhận không sửa</button><button class="btn" id="ctTuChoiHuy" type="button">Thôi</button></div>
+          </div>
+          <input type="file" id="ctTep" accept="image/jpeg,image/png" hidden>
+          <div class="loi" id="ctLoi"></div>
+          <h3>Lịch sử</h3>
+          <ol class="ls" id="ctLs"></ol>
+        </div>
+      </div>
+    </div>
+
+    <div id="tabAnh" hidden>
+      <div class="card">
+        <h2>Nhập ảnh</h2>
+        <div id="nhapTT" class="nho"></div>
+        <div class="thanh" id="nhapThanh" hidden><i id="nhapI" style="width:0"></i></div>
+        <div class="loi" id="nhapLoi"></div>
+        <label class="o">Thư mục ảnh giao<input id="nhapThuMuc"></label>
+        <div class="hang" style="margin-top:10px"><button class="btn" id="nhapGo" type="button">Quét lại thư mục (thêm ảnh mới)</button></div>
+      </div>
+      <div class="card">
+        <div class="hang" style="justify-content:space-between"><h2 style="margin:0">Album cô dâu chú rể đã chọn</h2><a class="btn" id="albumTai" download>Tải danh sách (.txt)</a></div>
+        <p class="nho" id="albumSo"></p>
+        <div class="anhs" id="albumAnh"></div>
+      </div>
+      <div class="card">
+        <h2>Được khen nhiều</h2>
+        <div class="anhs" id="khenAnh"></div>
+      </div>
+    </div>
+
+    <div id="tabCd" hidden>
+      <div class="card">
+        <h2>Link album</h2>
+        <div class="canh" id="canhKhach" hidden></div>
+        <h3>Một link cho mọi người (mã QR ở tiệc)</h3>
+        <p class="nho">Cô dâu chú rể và khách mời dùng chung trang này: mở là xem, lọc ảnh bằng khuôn mặt / bằng ảnh, khen, yêu cầu sửa, đặt in. Không cần PIN.</p>
+        <div class="linkhop"><input id="linkKhach" readonly><button class="btn" data-chep="linkKhach" type="button">Chép</button></div>
+        <div class="hang" style="margin-top:10px;align-items:flex-start"><div class="qr" id="qrKhach"></div>
+          <p class="nho" style="max-width:420px">Giai đoạn T1: link chỉ mở được khi điện thoại vào cùng Wi-Fi với máy chạy trang. Chưa in QR cho khách khi chưa chuyển lên tên miền riêng.</p></div>
+        <h3>Link cô dâu chú rể (cùng trang, thêm quyền chọn ảnh album)</h3>
+        <div class="linkhop"><input id="linkCdcr" readonly><button class="btn" data-chep="linkCdcr" type="button">Chép</button></div>
+        <div id="pinHop" hidden>
+          <div class="pinto" id="pinMoi" hidden>PIN mới (chỉ hiện lần này, gửi cô dâu chú rể qua Zalo)<b id="pinSo"></b></div>
+          <div class="hang" style="margin-top:8px"><button class="btn" id="nutPin" type="button">Tạo PIN mới</button><span class="nho">Đang bật PIN cho link cô dâu chú rể. Tạo PIN mới thì máy đang vào bằng PIN cũ phải nhập lại.</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Cài đặt dự án</h2>
+        <div class="luoi2">
+          <label class="o">Tên cô dâu<input id="sCoDau" maxlength="60"></label>
+          <label class="o">Tên chú rể<input id="sChuRe" maxlength="60"></label>
+          <label class="o">Ngày cưới<input id="sNgay" maxlength="40"></label>
+          <label class="o">Khách mời xem
+            <select id="sKhachXem"><option value="chi_mat_minh">Chỉ ảnh có mặt mình (tìm bằng khuôn mặt)</option><option value="tat_ca">Tất cả ảnh</option></select></label>
+          <label class="o">Số ảnh album theo gói (0 = không giới hạn)<input id="sAlbum" type="number" min="0" max="5000"></label>
+          <label class="o">Lượt sửa mỗi ảnh (0 = không giới hạn)<input id="sLuot" type="number" min="0" max="20"></label>
+        </div>
+        <label class="o">Lời chào trên trang (để trống = câu mặc định)<textarea id="sLoi" maxlength="300"></textarea></label>
+        <label class="chk"><input type="checkbox" id="sGopY"> Khách mời được gửi yêu cầu sửa</label>
+        <label class="chk"><input type="checkbox" id="sDuyet"> Yêu cầu sửa của khách mời phải chờ cô dâu chú rể đồng ý</label>
+        <label class="chk"><input type="checkbox" id="sDatIn"> Cho khách đặt in ảnh + thanh toán chuyển khoản QR trên trang</label>
+        <label class="chk"><input type="checkbox" id="sPin"> Bảo vệ link cô dâu chú rể bằng PIN 6 số (mặc định tắt)</label>
+        <div class="loi" id="sLoiTxt"></div>
+        <button class="btn chinh" id="sLuu" type="button" style="margin-top:6px">Lưu cài đặt</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/tinh/qr.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var TONG = {}, DA = null, TT = {}, NUTN = {}, YC = [], LOC = 'cho_duyet', YCCT = null, hen = null;
+  var MAU = { cho_duyet: 'vang', moi: 'vang', dang_dung: '', dang_sua: 'vang', da_dang: 'xanh', xong: 'xanh', de_nghi: '', tu_choi: 'do', da_huy: 'do', chua_ung: '' };
+
+  function api(duong, than, kieu) {
+    var o = { credentials: 'same-origin', headers: {} };
+    if (than !== undefined) {
+      o.method = 'POST'; o.headers['X-TK'] = '1';
+      if (than instanceof Blob) { o.body = than; o.headers['Content-Type'] = kieu || than.type || 'application/octet-stream'; }
+      else { o.body = JSON.stringify(than); o.headers['Content-Type'] = 'application/json'; }
+    }
+    return fetch(duong, o).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.status === 401 && duong !== '/api/qt/vao') { hien('vVao'); throw new Error('Cần đăng nhập.'); }
+        if (!r.ok) { var e = new Error(d.loi_nhan || 'Có lỗi.'); e.ma = d.loi; throw e; }
+        return d;
+      });
+    });
+  }
+  var tHen;
+  function toast(s) { var t = $('toast'); t.textContent = s; t.classList.add('show'); clearTimeout(tHen); tHen = setTimeout(function () { t.classList.remove('show'); }, 3200); }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ngayGio(t) { var d = new Date(t * 1000); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function tenDa(d) { return [d.co_dau, d.chu_re].filter(Boolean).join(' & ') || 'Dự án ' + d.id; }
+  function hinh(id, loai, v) { return '/qt/a/' + id + '/' + loai + (v != null ? '?v=' + v : ''); }
+  function hien(v) {
+    ['vVao', 'vTong', 'vChung', 'vDuAn'].forEach(function (k) { $(k).hidden = k !== v; });
+    $('nutRa').hidden = $('nutChung').hidden = v === 'vVao';
+    if (v !== 'vDuAn' && hen) { clearInterval(hen); hen = null; }
+  }
+
+  /* ---------- Đăng nhập ---------- */
+  function vao() {
+    $('mkLoi').textContent = '';
+    api('/api/qt/vao', { mat_khau: $('mk').value }).then(function () { $('mk').value = ''; dieuHuong(); })
+      .catch(function (e) { $('mkLoi').textContent = e.message; });
+  }
+  $('mkGo').onclick = vao; $('mk').onkeydown = function (e) { if (e.key === 'Enter') vao(); };
+  $('nutRa').onclick = function () { api('/api/qt/ra', {}).then(function () { hien('vVao'); }); };
+
+  /* ---------- Điều hướng theo #: #da=ID, #yc=ID, #chung ---------- */
+  function dieuHuong() {
+    var h = location.hash.slice(1), m;
+    if (h === 'chung') return moChung();
+    if ((m = /^da=(\d+)(?:&t=(\w+))?$/.exec(h))) return moDuAn(+m[1], m[2] || 'yc');
+    if ((m = /^yc=(\d+)$/.exec(h))) return moYc(+m[1]);
+    moTong();
+  }
+  window.addEventListener('hashchange', dieuHuong);
+
+  function moTong() {
+    api('/api/qt/tong').then(function (d) {
+      TONG = d; hien('vTong'); $('topTen').textContent = '';
+      $('canhMat').hidden = d.tim_mat;
+      var box = $('dsDuAn'); box.textContent = '';
+      if (!d.du_an.length) box.appendChild(el('p', 'nho', 'Chưa có dự án nào. Bấm “Tạo dự án” để bắt đầu.'));
+      d.du_an.forEach(function (x) {
+        var c = el('div', 'card');
+        c.appendChild(el('h3', '', tenDa(x)));
+        c.appendChild(el('div', 'nho', x.ngay || ''));
+        var s = el('div', 'so');
+        [['ảnh', x.so_anh], ['chờ sửa', x.cho_sua, x.cho_sua ? 'vang' : ''], ['album', x.so_chon]].forEach(function (k) {
+          var sp = el('span'); sp.appendChild(el('b', k[2] || '', k[1])); sp.appendChild(document.createTextNode(' ' + k[0])); s.appendChild(sp);
+        });
+        c.appendChild(s);
+        c.onclick = function () { location.hash = 'da=' + x.id; };
+        box.appendChild(c);
+      });
+    }).catch(function () {});
+  }
+  $('nutTao').onclick = function () { $('fTao').hidden = false; $('tCoDau').focus(); };
+  $('tHuy').onclick = function () { $('fTao').hidden = true; };
+  $('tGo').onclick = function () {
+    $('tLoi').textContent = ''; $('tGo').disabled = true;
+    api('/api/qt/du-an', { co_dau: $('tCoDau').value, chu_re: $('tChuRe').value, ngay: $('tNgay').value, thu_muc: $('tThuMuc').value })
+      .then(function (d) {
+        ['tCoDau', 'tChuRe', 'tNgay', 'tThuMuc'].forEach(function (k) { $(k).value = ''; });
+        $('fTao').hidden = true;
+        sessionStorage.setItem('pin' + d.id, d.pin);        // hiện một lần ở tab Link
+        location.hash = 'da=' + d.id + '&t=cd';
+      }).catch(function (e) { $('tLoi').textContent = e.message; }).then(function () { $('tGo').disabled = false; });
+  };
+
+  /* ---------- Cài đặt chung ---------- */
+  $('nutChung').onclick = function () { location.hash = 'chung'; };
+  function moChung() {
+    api('/api/qt/tong').then(function (d) { hien('vChung'); $('cThuongHieu').value = d.thuong_hieu; $('cLienHe').value = d.lien_he; $('mKhoaMoi').hidden = true; veMay(); veCdTT(); });
+  }
+  /* ---------- Thanh toán & in ảnh ---------- */
+  function tien(n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ'; }
+  function veCdTT() {
+    api('/api/qt/thanh-toan').then(function (d) {
+      var cd = d.cai_dat, s = $('tNganHang'); s.textContent = '';
+      var o0 = el('option', '', '— Chưa chọn —'); o0.value = ''; s.appendChild(o0);
+      d.ngan_hang.forEach(function (b) { var o = el('option', '', b.ten + ' · ' + b.day_du); o.value = b.bin; s.appendChild(o); });
+      s.value = cd.ngan_hang; $('tSoTk').value = cd.so_tk; $('tTenTk').value = cd.ten_tk; $('tCheDo').value = cd.che_do; $('tPhiGiao').value = cd.phi_giao;
+      $('tBangGia').value = cd.bang_gia.map(function (c) { return c.ten + ' | ' + c.gia; }).join('\n');
+      $('tCoKhoa').textContent = d.co_khoa_bao_co ? 'Đã có khoá (tạo mới thì khoá cũ hết dùng).' : 'Chưa có khoá.';
+      $('tThuQr').textContent = cd.ngan_hang && cd.so_tk ? 'Khách sẽ chuyển vào: ' + cd.so_tk + (cd.ten_tk ? ' · ' + cd.ten_tk : '') : 'Chưa cài tài khoản: khách chưa thanh toán được.';
+      $('tKhoaMoi').hidden = true;
+    }).catch(function (e) { toast(e.message); });
+  }
+  $('tLuuTT').onclick = function () {
+    $('tLoiTT').textContent = '';
+    var bg = $('tBangGia').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) {
+      var p = l.split('|'); return { ten: (p[0] || '').trim(), gia: parseInt((p[1] || '').replace(/\D/g, ''), 10) };
+    });
+    api('/api/qt/thanh-toan', { ngan_hang: $('tNganHang').value, so_tk: $('tSoTk').value, ten_tk: $('tTenTk').value,
+                                che_do: $('tCheDo').value, phi_giao: +$('tPhiGiao').value || 0, bang_gia: bg })
+      .then(function () { toast('Đã lưu thanh toán'); veCdTT(); }).catch(function (e) { $('tLoiTT').textContent = e.message; });
+  };
+  $('tTaoKhoa').onclick = function () { api('/api/qt/khoa-bao-co', {}).then(function (d) { $('tKhoa').textContent = d.khoa; $('tKhoaMoi').hidden = false; }).catch(function (e) { toast(e.message); }); };
+  var CD_TEN = { tu_gui: 'Tự gửi', cho_duyet: 'Chờ duyệt', lam_tay: 'Làm tay' };
+  function trangThaiMay(m) {
+    if (!m.truc_tuyen) return 'Máy sửa: CHƯA KẾT NỐI' + (m.luc ? ' (lần cuối ' + ngayGio(m.luc) + ')' : '') + '. Bật máy sửa trên Mac để máy tự dựng bản nháp.';
+    return 'Máy sửa: đang chạy · ' + ({ ranh: 'rảnh', dang_dung: 'đang dựng', nhuong: 'đang nhường Loop' }[m.trang_thai] || m.trang_thai || '') + (m.ly_do ? ' (' + m.ly_do + ')' : '') + (m.phien_ban ? ' · bản ' + m.phien_ban : '');
+  }
+  function veMay() {
+    api('/api/qt/may').then(function (d) {
+      $('mTT').textContent = trangThaiMay(d.may) + (d.co_khoa ? '' : ' Chưa có khoá: bấm “Tạo khoá mới”.');
+      $('mDung').checked = d.tam_dung;
+      var tb = $('mQuyen'); tb.textContent = '';
+      d.nut.forEach(function (n) {
+        var tr = el('tr'); tr.appendChild(el('td', '', n.nhan));
+        var td = el('td'); td.appendChild(el('span', 'muc ' + n.muc, n.muc)); tr.appendChild(td);
+        td = el('td'); var s = el('select'); s.setAttribute('data-ma', n.ma); s.disabled = n.muc === 'C';
+        ['cho_duyet', 'tu_gui', 'lam_tay'].forEach(function (k) { var o = el('option', '', CD_TEN[k]); o.value = k; s.appendChild(o); });
+        s.value = d.quyen[n.ma]; td.appendChild(s); tr.appendChild(td); tb.appendChild(tr);
+      });
+    }).catch(function (e) { toast(e.message); });
+  }
+  $('mDung').onchange = function () { api('/api/qt/may', { tam_dung: this.checked }).then(function () { toast('Đã lưu'); veMay(); }).catch(function (e) { toast(e.message); }); };
+  $('mTaoKhoa').onclick = function () { api('/api/qt/khoa-may', {}).then(function (d) { $('mKhoa').textContent = d.khoa; $('mKhoaMoi').hidden = false; veMay(); }).catch(function (e) { toast(e.message); }); };
+  $('mLuu').onclick = function () {
+    var q = {}; Array.prototype.forEach.call(document.querySelectorAll('#mQuyen select'), function (s) { if (!s.disabled) q[s.getAttribute('data-ma')] = s.value; });
+    $('mLoi').textContent = '';
+    api('/api/qt/may', { quyen: q }).then(function () { toast('Đã lưu quyền'); veMay(); }).catch(function (e) { $('mLoi').textContent = e.message; });
+  };
+  $('cVe').onclick = function () { location.hash = ''; };
+  $('cLuu').onclick = function () { api('/api/qt/chung', { thuong_hieu: $('cThuongHieu').value, lien_he: $('cLienHe').value }).then(function () { toast('Đã lưu'); }).catch(function (e) { toast(e.message); }); };
+  $('cDoiMk').onclick = function () {
+    $('cLoi').textContent = '';
+    api('/api/qt/mat-khau', { cu: $('cMkCu').value, moi: $('cMkMoi').value }).then(function () { $('cMkCu').value = $('cMkMoi').value = ''; toast('Đã đổi mật khẩu'); })
+      .catch(function (e) { $('cLoi').textContent = e.message; });
+  };
+
+  /* ---------- Một dự án ---------- */
+  function taiDuAn(id) {
+    return api('/api/qt/du-an/' + id).then(function (d) {
+      DA = d.du_an; DA.tk = d.thong_ke; DA.nhap = d.nhap; TT = d.trang_thai; TONG.dia_chi = d.dia_chi; TONG.tim_mat = d.tim_mat;
+      d.nut.forEach(function (n) { NUTN[n.ma] = n.nhan; });
+      $('topTen').textContent = tenDa(DA);
+      $('daTen').textContent = tenDa(DA); $('daNgay').textContent = DA.ngay || '';
+      var s = $('daSo'); s.textContent = '';
+      [['ảnh', DA.tk.so_anh], ['khách mời', DA.tk.so_khach], ['lượt khen', DA.tk.so_tim], ['album', DA.tk.album.length]].forEach(function (k) {
+        var sp = el('span'); sp.appendChild(el('b', '', k[1])); sp.appendChild(document.createTextNode(' ' + k[0])); s.appendChild(sp);
+      });
+    });
+  }
+  function moDuAn(id, tab) {
+    taiDuAn(id).then(function () {
+      hien('vDuAn'); chonTab(tab);
+      if (hen) clearInterval(hen);
+      hen = setInterval(function () {        // tự cập nhật: đang nhập ảnh hoặc có yêu cầu mới
+        if (document.hidden || !$('tabYcCt').hidden) return;
+        taiDuAn(id).then(function () { if (!$('tabYc').hidden) veYcDs(); if (!$('tabAnh').hidden) veNhap(); if (!$('tabIn').hidden) veIn(); });
+      }, 5000);
+    }).catch(function (e) { toast(e.message); });
+  }
+  var tabs = document.querySelectorAll('.tab');
+  for (var i = 0; i < tabs.length; i++) tabs[i].onclick = function () { location.hash = 'da=' + DA.id + '&t=' + this.getAttribute('data-t'); };
+  $('veTong').onclick = function (e) { e.preventDefault(); location.hash = ''; };
+  function chonTab(t) {
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-t') === t);
+    $('tabYc').hidden = t !== 'yc'; $('tabAnh').hidden = t !== 'anh'; $('tabCd').hidden = t !== 'cd'; $('tabIn').hidden = t !== 'in'; $('tabYcCt').hidden = true;
+    if (t === 'yc') veYcDs(); if (t === 'anh') veAnh(); if (t === 'cd') veCd(); if (t === 'in') veIn();
+  }
+
+  /* ---------- Đơn in + thanh toán ---------- */
+  var IN_LOC = 'da_tt', INQ = null;
+  function veIn() {
+    api('/api/qt/du-an/' + DA.id + '/in').then(function (d) {
+      INQ = d;
+      $('ttCheDo').textContent = d.gia_lap ? 'Chế độ: GIẢ LẬP (đổi trong Cài đặt chung)' : 'Chế độ: thật';
+      $('inCsv').href = '/api/qt/du-an/' + DA.id + '/in.csv';
+      var ten = {}; d.don.forEach(function (o) { ten[o.nguoi] = o.ho_ten + ' · ' + o.sdt; });
+      var tb = $('ttBang'); tb.textContent = '';
+      var cho = d.thanh_toan.filter(function (t) { return t.trang_thai === 'cho'; });
+      $('ttRong').hidden = !!cho.length;
+      cho.forEach(function (t) {
+        var tr = el('tr');
+        tr.appendChild(el('td', '', t.ma)); tr.appendChild(el('td', '', tien(t.so_tien)));
+        tr.appendChild(el('td', '', (ten[t.nguoi] || '') + ' · ' + t.don.length + ' đơn'));
+        tr.appendChild(el('td', '', ngayGio(t.tao_luc)));
+        var td = el('td'), h = el('div', 'hang');
+        var a = el('button', 'btn chinh', 'Đã nhận tiền'); a.type = 'button';
+        a.onclick = function () { api('/api/qt/thanh-toan/' + t.id + '/xac-nhan', {}).then(function () { toast('Đã xác nhận ' + tien(t.so_tien)); veIn(); }).catch(function (e) { toast(e.message); }); };
+        var g = el('button', 'btn', 'Giả lập ngân hàng báo có'); g.type = 'button';
+        g.onclick = function () { api('/api/qt/thanh-toan/' + t.id + '/gia-lap', {}).then(function () { toast('Giả lập: ngân hàng báo có ' + tien(t.so_tien)); veIn(); }).catch(function (e) { toast(e.message); }); };
+        h.appendChild(a); h.appendChild(g); td.appendChild(h); tr.appendChild(td); tb.appendChild(tr);
+      });
+      var dem = {}; d.don.forEach(function (o) { dem[o.trang_thai] = (dem[o.trang_thai] || 0) + 1; });
+      var box = $('inLoc'); box.textContent = '';
+      ['da_tt', 'cho_tt', 'da_in', 'da_giao', 'huy', ''].forEach(function (k) {
+        var b = el('button', 'chip' + (IN_LOC === k ? ' on' : ''), k ? d.trang_thai[k] : 'Tất cả'); b.type = 'button';
+        b.appendChild(el('span', '', k ? (dem[k] || 0) : d.don.length));
+        b.onclick = function () { IN_LOC = k; veIn(); }; box.appendChild(b);
+      });
+      var ib = $('inBang'); ib.textContent = '';
+      var ds = d.don.filter(function (o) { return !IN_LOC || o.trang_thai === IN_LOC; });
+      $('inRong').hidden = !!ds.length;
+      var MAU_DON = { cho_tt: 'vang', da_tt: 'vang', da_in: 'xanh', da_giao: 'xanh', huy: 'do' };
+      ds.forEach(function (o) {
+        var tr = el('tr'), td = el('td'), im = el('img'); im.alt = ''; im.loading = 'lazy'; im.src = hinh(o.anh, 'nho', o.phien_ban); td.appendChild(im); tr.appendChild(td);
+        td = el('td'); td.appendChild(el('b', '', o.ten_goc)); td.appendChild(el('div', 'nho', 'Đơn #' + o.id + ' · ' + ngayGio(o.tao_luc)));
+        if (o.yeu_cau) td.appendChild(el('div', 'nho', 'In SAU khi sửa xong (yêu cầu: ' + (TT[o.tt_yeu_cau] || o.tt_yeu_cau || '?') + ')'));
+        tr.appendChild(td);
+        td = el('td'); td.appendChild(el('div', '', o.ten_co + ' × ' + o.so_luong)); td.appendChild(el('b', '', tien(o.thanh_tien))); tr.appendChild(td);
+        td = el('td'); td.appendChild(el('div', '', o.ho_ten)); td.appendChild(el('div', 'nho', o.sdt)); if (o.ghi_chu) td.appendChild(el('div', 'gc', '“' + o.ghi_chu + '”')); tr.appendChild(td);
+        td = el('td'); td.appendChild(el('div', '', d.nhan[o.nhan] || o.nhan)); if (o.dia_chi) td.appendChild(el('div', 'nho', o.dia_chi)); tr.appendChild(td);
+        td = el('td'); td.appendChild(el('span', 'pill ' + (MAU_DON[o.trang_thai] || ''), d.trang_thai[o.trang_thai])); tr.appendChild(td);
+        td = el('td'); var h = el('div', 'hang');
+        function nut(txt, hd, cls) { var b = el('button', 'btn ' + (cls || ''), txt); b.type = 'button'; b.onclick = function () { api('/api/qt/in/' + o.id + '/' + hd, {}).then(function () { veIn(); }).catch(function (e) { toast(e.message); }); }; h.appendChild(b); }
+        if (o.trang_thai === 'da_tt') { nut('Đã in xong', 'da_in', 'chinh'); nut('Huỷ', 'huy', 'do'); }
+        if (o.trang_thai === 'da_in') nut('Đã giao', 'da_giao', 'chinh');
+        if (o.trang_thai === 'cho_tt') nut('Huỷ', 'huy', 'do');
+        var t = el('a', 'btn', 'Tải ảnh'); t.href = hinh(o.anh, 'tai', o.phien_ban); h.appendChild(t);
+        td.appendChild(h); tr.appendChild(td); ib.appendChild(tr);
+      });
+      var db = $('ttDaBang'); db.textContent = '';
+      d.thanh_toan.filter(function (t) { return t.trang_thai === 'da_nhan'; }).forEach(function (t) {
+        var tr = el('tr');
+        tr.appendChild(el('td', '', t.ma)); tr.appendChild(el('td', '', tien(t.so_tien)));
+        tr.appendChild(el('td', '', ngayGio(t.xac_nhan_luc) + ' · ' + ({ qt: 'Studio', gia_lap: 'Giả lập', ngan_hang: 'Ngân hàng' }[t.xac_nhan_boi] || t.xac_nhan_boi)));
+        tr.appendChild(el('td', 'nho', t.ghi)); db.appendChild(tr);
+      });
+    }).catch(function (e) { toast(e.message); });
+  }
+
+  /* ---------- Yêu cầu sửa: danh sách ---------- */
+  var THU_TU = ['cho_duyet', 'moi', 'dang_dung', 'dang_sua', 'de_nghi', 'da_dang', 'xong', 'chua_ung', 'tu_choi', 'da_huy'];
+  function veYcDs() {
+    api('/api/qt/du-an/' + DA.id + '/yeu-cau').then(function (d) {
+      YC = d.ds;
+      var dem = {}; YC.forEach(function (y) { dem[y.trang_thai] = (dem[y.trang_thai] || 0) + 1; });
+      var box = $('ycLoc'); box.textContent = '';
+      THU_TU.concat(['']).forEach(function (k) {
+        if (k && !dem[k] && ['cho_duyet', 'moi', 'dang_sua', 'da_dang'].indexOf(k) < 0) return;
+        var b = el('button', 'chip' + (LOC === k ? ' on' : ''), k ? TT[k] : 'Tất cả'); b.type = 'button';
+        b.appendChild(el('span', '', k ? (dem[k] || 0) : YC.length));
+        b.onclick = function () { LOC = k; veYcDs(); };
+        box.appendChild(b);
+      });
+      var tb = $('ycBang'); tb.textContent = '';
+      var ds = YC.filter(function (y) { return !LOC || y.trang_thai === LOC; });
+      $('ycRong').hidden = !!ds.length;
+      ds.forEach(function (y) {
+        var tr = el('tr', 'dong'); tr.onclick = function () { location.hash = 'yc=' + y.id; };
+        var td = el('td'), im = el('img'); im.alt = ''; im.loading = 'lazy'; im.src = hinh(y.anh, 'nho', y.ban_hien); td.appendChild(im); tr.appendChild(td);
+        td = el('td'); td.appendChild(el('b', '', y.ten_goc)); td.appendChild(el('div', 'nho', ngayGio(y.tao_luc))); tr.appendChild(td);
+        td = el('td'); td.appendChild(el('span', 'muc ' + y.muc, y.muc)); tr.appendChild(td);
+        td = el('td'); var viec = y.nut.map(function (m) { return NUTN[m] || m; }); if (y.vung.length) viec.push(y.vung.length + ' vùng');
+        td.appendChild(el('div', '', viec.join(' · ') || '(chỉ ghi chú)'));
+        if (y.ghi_chu) td.appendChild(el('div', 'gc', '“' + y.ghi_chu + '”'));
+        tr.appendChild(td);
+        tr.appendChild(el('td', '', y.vai === 'cdcr' ? 'Cô dâu chú rể' : 'Khách mời' + (y.ten_nguoi ? ' · ' + y.ten_nguoi : '')));
+        td = el('td'); td.appendChild(el('span', 'pill ' + (MAU[y.trang_thai] || ''), TT[y.trang_thai]));
+        if (y.cho_ly_do && y.trang_thai === 'moi') td.appendChild(el('div', 'nho', y.cho_ly_do));
+        tr.appendChild(td);
+        tb.appendChild(tr);
+      });
+    }).catch(function (e) { toast(e.message); });
+  }
+
+  /* ---------- Yêu cầu sửa: chi tiết ---------- */
+  function moYc(id) {
+    api('/api/qt/yeu-cau/' + id).then(function (d) {
+      YCCT = d;
+      var y = d.yc;
+      var p = (!DA || DA.id !== y.du_an) ? taiDuAn(y.du_an) : Promise.resolve();
+      return p.then(function () {
+        hien('vDuAn');
+        for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-t') === 'yc');
+        $('tabYc').hidden = $('tabAnh').hidden = $('tabCd').hidden = $('tabIn').hidden = true; $('tabYcCt').hidden = false;
+        veYcCt(y.trang_thai === 'cho_duyet' && y.ban_nhap != null ? y.ban_nhap : y.trang_thai === 'da_dang' && y.phien_ban_moi != null ? y.phien_ban_moi : y.phien_ban_goc);
+      });
+    }).catch(function (e) { toast(e.message); });
+  }
+  $('veYc').onclick = function (e) { e.preventDefault(); location.hash = 'da=' + DA.id + '&t=yc'; };
+  function veYcCt(banXem) {
+    var d = YCCT, y = d.yc;
+    $('ctTieuDe').textContent = y.ten_goc;
+    var tt = $('ctTT'); tt.textContent = ''; tt.appendChild(el('span', 'pill ' + (MAU[y.trang_thai] || ''), TT[y.trang_thai]));
+    // ảnh + vùng khoanh (vùng vẽ trên bản khách đang xem lúc góp ý)
+    var k = $('ctKhung'), im = $('ctImg');
+    Array.prototype.slice.call(k.querySelectorAll('.v')).forEach(function (n) { n.remove(); });
+    im.src = hinh(y.anh, 'xem', banXem);
+    if (banXem === y.phien_ban_goc) y.vung.forEach(function (v, i) {
+      var b = el('div', 'v'); b.style.left = v[0] * 100 + '%'; b.style.top = v[1] * 100 + '%'; b.style.width = v[2] * 100 + '%'; b.style.height = v[3] * 100 + '%';
+      b.appendChild(el('b', '', i + 1)); k.appendChild(b);
+    });
+    var bb = $('ctBans'); bb.textContent = '';
+    d.phien_ban.forEach(function (b) {
+      var n = el('button', 'btn' + (b.so === banXem ? ' chinh' : ''), b.so === 0 ? 'Bản giao' : b.cong_khai ? 'Bản sửa ' + b.so : 'Bản nháp ' + b.so + ' (máy)'); n.type = 'button';
+      n.onclick = function () { veYcCt(b.so); }; bb.appendChild(n);
+    });
+    var hienBan = y.ban_hien;
+    var laNhap = (d.phien_ban.filter(function (b) { return b.so === banXem; })[0] || {}).cong_khai === 0;
+    var ghi = 'Đang xem: ' + (banXem === 0 ? 'bản giao' : (laNhap ? 'bản nháp ' : 'bản sửa ') + banXem + (laNhap ? ' (khách chưa thấy)' : '')) + (banXem === y.phien_ban_goc ? ' (bản khách khoanh vùng)' : '') + '. Khách đang thấy: ' + (hienBan === 0 ? 'bản giao' : 'bản sửa ' + hienBan) + '.';
+    $('ctBanGhi').textContent = ghi;
+    var banNay = d.phien_ban.filter(function (b) { return b.so === banXem; })[0] || {};
+    if (banXem !== hienBan && banNay.cong_khai) {
+      var q = el('button', 'btn', 'Cho khách thấy bản này (quay về)'); q.type = 'button';
+      q.onclick = function () { api('/api/qt/anh/' + y.anh + '/phien-ban', { so: banXem }).then(function () { toast('Khách sẽ thấy bản này'); moYc(y.id); }).catch(function (e) { toast(e.message); }); };
+      bb.appendChild(q);
+    }
+    if (banXem > 0) { var t = el('a', 'btn', 'Tải tệp đầy đủ'); t.href = hinh(y.anh, 'goc', banXem); bb.appendChild(t); }
+    // thông tin
+    var dl = $('ctDl'); dl.textContent = '';
+    function dong(a, b) { dl.appendChild(el('dt', '', a)); var dd = el('dd'); if (typeof b === 'string') dd.textContent = b; else dd.appendChild(b); dl.appendChild(dd); }
+    dong('Mã ảnh', y.ma_anh);
+    dong('Tệp trong thư mục', y.duong_goc);
+    dong('Thư mục giao', d.thu_muc);
+    var muc = el('span'); muc.appendChild(el('span', 'muc ' + y.muc, y.muc)); muc.appendChild(document.createTextNode(' ' + { A: 'đổi thông số', B: 'bán tự động', C: 'làm tay' }[y.muc]));
+    dong('Mức', muc);
+    dong('Yêu cầu', y.nut.map(function (m) { return NUTN[m] || m; }).join(', ') || '(không chọn nút)');
+    dong('Vùng khoanh', y.vung.length ? y.vung.length + ' vùng (số trên ảnh)' : 'không');
+    dong('Ai gửi', y.vai === 'cdcr' ? 'Cô dâu chú rể' : 'Khách mời' + (y.ten_nguoi ? ' · ' + y.ten_nguoi : '') + ' (cô dâu chú rể đã đồng ý)');
+    dong('Gửi lúc', ngayGio(y.tao_luc));
+    if (d.luot_con != null) dong('Lượt còn', String(d.luot_con));
+    if (y.loi_nhan) dong('Lời nhắn', y.loi_nhan);
+    dong('Tự động', CD_TEN[d.che_do] + (y.he_so !== 1 ? ' · dựng lại ×' + y.he_so : ''));
+    if (y.cho_ly_do) dong('Máy báo', y.cho_ly_do);
+    if (y.may_ghi) { try { var mg = JSON.parse(y.may_ghi), ts = mg.thong_so || {};
+      dong('Máy đã đổi', Object.keys(ts).map(function (k) { return k + ': ' + ts[k][0] + ' → ' + ts[k][1]; }).join(' · ') || '(không)');
+      if (mg.tu_kiem) dong('Tự kiểm', (mg.tu_kiem.dat ? 'ĐẠT' : 'CHƯA ĐẠT') + (mg.tu_kiem.ghi ? ' · ' + mg.tu_kiem.ghi : ''));
+      if (mg.giay) dong('Thời gian dựng', mg.giay + ' giây');
+    } catch (e) {} }
+    $('ctGhiChu').textContent = y.ghi_chu ? '“' + y.ghi_chu + '”' : '';
+    // việc làm được
+    var hd = $('ctHd'); hd.textContent = ''; $('ctTuChoi').hidden = true; $('ctLoi').textContent = '';
+    function nut(txt, cls, f) { var b = el('button', 'btn ' + (cls || ''), txt); b.type = 'button'; b.onclick = f; hd.appendChild(b); return b; }
+    if (y.trang_thai === 'moi') nut('Bắt đầu sửa', 'chinh', function () { doi('bat_dau'); });
+    if (y.trang_thai === 'moi' || y.trang_thai === 'dang_sua') {
+      nut('Tải bản đã sửa lên', 'vang', function () { $('ctTep').click(); });
+      nut('Không sửa', 'do', function () { $('ctTuChoi').hidden = false; $('ctLoiNhan').focus(); });
+    }
+    if (y.trang_thai === 'de_nghi') nut('Không sửa', 'do', function () { $('ctTuChoi').hidden = false; });
+    if (y.trang_thai === 'cho_duyet') {
+      hd.textContent = '';
+      nut('Duyệt, gửi khách', 'chinh', function () { doi('duyet'); });
+      nut('Dựng lại nhẹ hơn', '', function () { dungLai(0.6); });
+      nut('Dựng lại mạnh hơn', '', function () { dungLai(1.5); });
+      nut('Tự làm tay', '', function () { doi('lam_tay'); });
+      nut('Tải bản đã sửa lên', 'vang', function () { $('ctTep').click(); });
+      nut('Không sửa', 'do', function () { $('ctTuChoi').hidden = false; });
+    }
+    if (y.trang_thai === 'dang_dung') {
+      nut('Thôi, tự làm tay', '', function () { doi('bat_dau'); });
+      nut('Không sửa', 'do', function () { $('ctTuChoi').hidden = false; });
+    }
+    var ls = $('ctLs'); ls.textContent = '';
+    d.lich_su.forEach(function (h) {
+      var ai = { qt: 'Studio', cdcr: 'Cô dâu chú rể', khach: 'Khách mời' }[h.ai] || h.ai;
+      ls.appendChild(el('li', '', ngayGio(h.luc) + ' · ' + ai + ' · ' + (TT[h.den] || h.den) + (h.ghi ? ' · ' + h.ghi : '')));
+    });
+  }
+  function doi(hd, loiNhan) {
+    api('/api/qt/yeu-cau/' + YCCT.yc.id + '/' + hd, { loi_nhan: loiNhan || '' }).then(function () { moYc(YCCT.yc.id); })
+      .catch(function (e) { $('ctLoi').textContent = e.message; });
+  }
+  function dungLai(k) {
+    api('/api/qt/yeu-cau/' + YCCT.yc.id + '/dung_lai', { he_so: k }).then(function () { toast('Đã gửi máy dựng lại'); moYc(YCCT.yc.id); })
+      .catch(function (e) { $('ctLoi').textContent = e.message; });
+  }
+  $('ctTuChoiGo').onclick = function () { doi('tu_choi', $('ctLoiNhan').value); $('ctLoiNhan').value = ''; };
+  $('ctTuChoiHuy').onclick = function () { $('ctTuChoi').hidden = true; };
+  $('ctTep').onchange = function () {
+    var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+    $('ctLoi').textContent = ''; toast('Đang tải lên ' + f.name + '…');
+    api('/api/qt/yeu-cau/' + YCCT.yc.id + '/ban-sua', f, f.type || 'image/jpeg').then(function (d) {
+      toast('Đã đăng bản sửa ' + d.phien_ban + '. Trang khách sẽ báo khách xem.'); moYc(YCCT.yc.id);
+    }).catch(function (e) { $('ctLoi').textContent = e.message; });
+  };
+
+  /* ---------- Ảnh, khen, album ---------- */
+  function veNhap() {
+    var n = DA.nhap, tt = $('nhapTT');
+    $('nhapThanh').hidden = !(n && n.dang);
+    if (n && n.dang) { tt.textContent = 'Đang nhập ảnh: ' + n.xong + '/' + (n.tong || '?') + ' (mới ' + n.moi + ')'; $('nhapI').style.width = (n.tong ? 100 * n.xong / n.tong : 0) + '%'; }
+    else if (n) tt.textContent = 'Đợt nhập gần nhất: ' + n.xong + ' ảnh đã xét, ' + n.moi + ' ảnh mới. Dự án có ' + DA.tk.so_anh + ' ảnh.';
+    else tt.textContent = 'Dự án có ' + DA.tk.so_anh + ' ảnh.';
+    $('nhapLoi').textContent = n && n.loi && n.loi.length ? n.loi.length + ' ảnh lỗi: ' + n.loi.slice(0, 3).join(' | ') : '';
+    $('nhapGo').disabled = !!(n && n.dang);
+  }
+  function luoiAnh(box, ds, chu) {
+    box.textContent = '';
+    ds.forEach(function (a) {
+      var d = el('div'), im = el('img'); im.alt = a.ten_goc; im.title = a.ten_goc; im.loading = 'lazy'; im.src = hinh(a.id, 'nho', a.phien_ban);
+      d.appendChild(im); if (chu) d.appendChild(el('span', '', chu(a))); box.appendChild(d);
+    });
+  }
+  function veAnh() {
+    veNhap();
+    if (!$('nhapThuMuc').value) $('nhapThuMuc').value = DA.thu_muc;
+    $('albumSo').textContent = DA.tk.album.length + ' ảnh' + (DA.so_anh_album ? ' / ' + DA.so_anh_album + ' theo gói' : '') + '. Danh sách tải về là đường dẫn tệp trong thư mục giao.';
+    $('albumTai').href = '/api/qt/du-an/' + DA.id + '/album.txt';
+    luoiAnh($('albumAnh'), DA.tk.album);
+    luoiAnh($('khenAnh'), DA.tk.khen_nhieu, function (a) { return '♡ ' + a.n; });
+  }
+  $('nhapGo').onclick = function () {
+    var tm = $('nhapThuMuc').value.trim();
+    api('/api/qt/du-an/' + DA.id + '/nhap', { thu_muc: tm !== DA.thu_muc ? tm : '' }).then(function () { toast('Đang quét thư mục…'); return taiDuAn(DA.id); }).then(veNhap)
+      .catch(function (e) { toast(e.message); });
+  };
+
+  /* ---------- Link, PIN, cài đặt ---------- */
+  function veCd() {
+    var goc = TONG.dia_chi || location.origin;
+    $('linkCdcr').value = goc + '/c/' + DA.ma_cdcr;
+    $('linkKhach').value = goc + '/k/' + DA.ma_khach;
+    $('qrKhach').innerHTML = window.QRCODE ? QRCODE.svg($('linkKhach').value) : '';
+    $('pinHop').hidden = !DA.can_pin;
+    var pin = sessionStorage.getItem('pin' + DA.id);
+    if (pin && DA.can_pin) { $('pinSo').textContent = pin; $('pinMoi').hidden = false; sessionStorage.removeItem('pin' + DA.id); } else $('pinMoi').hidden = true;
+    $('sCoDau').value = DA.co_dau; $('sChuRe').value = DA.chu_re; $('sNgay').value = DA.ngay; $('sLoi').value = DA.loi_cam_on;
+    $('sKhachXem').value = DA.khach_xem; $('sAlbum').value = DA.so_anh_album; $('sLuot').value = DA.luot_sua; $('sGopY').checked = !!DA.khach_gop_y;
+    $('sDuyet').checked = !!DA.cho_cdcr_duyet; $('sDatIn').checked = !!DA.cho_dat_in; $('sPin').checked = !!DA.can_pin;
+    var c = $('canhKhach');
+    c.hidden = !(DA.khach_xem === 'chi_mat_minh' && !TONG.tim_mat);
+    c.textContent = 'Khách mời đang đặt “chỉ xem ảnh có mặt mình” nhưng tìm khuôn mặt đang tắt trên máy này: khách mời sẽ không thấy ảnh nào. Đổi “Khách mời xem” thành “Tất cả ảnh” hoặc cài opencv.';
+  }
+  document.addEventListener('click', function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute('data-chep'); if (!k) return;
+    var i = $(k); i.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(function () { toast('Đã chép link'); }, function () { document.execCommand('copy'); toast('Đã chép link'); });
+  });
+  $('nutPin').onclick = function () {
+    api('/api/qt/du-an/' + DA.id + '/pin', {}).then(function (d) { $('pinSo').textContent = d.pin; $('pinMoi').hidden = false; }).catch(function (e) { toast(e.message); });
+  };
+  $('sLuu').onclick = function () {
+    $('sLoiTxt').textContent = '';
+    api('/api/qt/du-an/' + DA.id + '/cai-dat', {
+      co_dau: $('sCoDau').value, chu_re: $('sChuRe').value, ngay: $('sNgay').value, loi_cam_on: $('sLoi').value,
+      khach_xem: $('sKhachXem').value, so_anh_album: +$('sAlbum').value || 0, luot_sua: +$('sLuot').value || 0, khach_gop_y: $('sGopY').checked ? 1 : 0,
+      cho_cdcr_duyet: $('sDuyet').checked ? 1 : 0, cho_dat_in: $('sDatIn').checked ? 1 : 0, can_pin: $('sPin').checked ? 1 : 0
+    }).then(function () { toast('Đã lưu cài đặt'); return taiDuAn(DA.id); }).then(veCd).catch(function (e) { $('sLoiTxt').textContent = e.message; });
+  };
+
+  api('/api/qt/tong').then(dieuHuong).catch(function () {});
+})();
+</script>
+</body>
+</html>

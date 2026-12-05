@@ -1,0 +1,91 @@
+{
+  "loop_retouch": {
+    "mo_ta": "Phần mềm chỉnh ảnh Loop Retouch (thư mục CHINH ANH AI)",
+    "duong": "E:\\31 ANH\\CHINH ANH AI",
+    "dau_vet": [
+      "loop_retouch/loop_retouch.py",
+      "loop_retouch/loi_chinh_anh.py",
+      "loop_retouch/hang_xuat.py",
+      "loop_retouch/tro_ly.py"
+    ],
+    "truoc": [
+      {
+        "duong": "/Volumes/SAMSUNG DO/3 PHAN MEM/31 ANH/CHINH ANH AI",
+        "doi_luc": "2026-12-04 16:02"
+      },
+      {
+        "duong": "E:\\31 ANH\\CHINH ANH AI",
+        "doi_luc": "2026-12-04 21:10"
+      },
+      {
+        "duong": "/Volumes/SAMSUNG DO/3 PHAN MEM/31 ANH/CHINH ANH AI",
+        "doi_luc": "2026-12-05 11:39"
+      }
+    ]
+  },
+  "loop_culling": {
+    "mo_ta": "Phần mềm chọn ảnh Loop AI Culling (thư mục CHON ANH AI)",
+    "duong": "E:\\31 ANH\\CHON ANH AI",
+    "dau_vet": [
+      "loop_culling/handoff.py",
+      "loop_culling/export_manager.py"
+    ],
+    "truoc": [
+      {
+        "duong": "/Volumes/SAMSUNG DO/3 PHAN MEM/31 ANH/CHON ANH AI",
+        "doi_luc": "2026-12-04 16:02"
+      },
+      {
+        "duong": "E:\\31 ANH\\CHON ANH AI",
+        "doi_luc": "2026-12-04 21:10"
+      },
+      {
+        "duong": "/Volumes/SAMSUNG DO/3 PHAN MEM/31 ANH/CHON ANH AI",
+        "doi_luc": "2026-12-05 11:39"
+      }
+    ]
+  },
+  "python_retouch": {
+    "mo_ta": "Python (môi trường) của Loop Retouch",
+    "duong": "~/.venvs/loop-retouch",
+    "dau_vet": [
+      "bin/python"
+    ],
+    "tu_do": false
+  },
+  "du_lieu_retouch": {
+    "mo_ta": "Dữ liệu dự án / phiên chỉnh của Loop Retouch (CHỈ ĐỌC)",
+    "duong": "~/Library/Application Support/LoopRetouch",
+    "dau_vet": [
+      "du_an"
+    ],
+    "tu_do": false
+  },
+  "chia_se_qr": {
+    "mo_ta": "Công cụ QR đang dùng ở tiệc (trang thiết kế, tìm khuôn mặt)",
+    "duong": "..",
+    "dau_vet": [
+      "he-thong/trang-anh.html",
+      "he-thong/tim_mat.py"
+    ],
+    "tu_do": false
+  },
+  "trang_studio": {
+    "mo_ta": "Trang web studio Loop Production (trang khách là một dịch vụ của trang này)",
+    "duong": "E:\\WEB\\website",
+    "dau_vet": [
+      "index.html",
+      "phong.css"
+    ],
+    "truoc": [
+      {
+        "duong": "E:\\WEB\\website",
+        "doi_luc": "2026-12-04 21:10"
+      },
+      {
+        "duong": "/Volumes/FLYCAM/WEB/website",
+        "doi_luc": "2026-12-05 11:39"
+      }
+    ]
+  }
+}

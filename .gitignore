@@ -1,0 +1,34 @@
+# KHÔNG BAO GIỜ đưa lên GitHub: ảnh khách, dữ liệu khách, mật khẩu, nhật ký
+ANH_GIAO/
+DU_LIEU/
+DU_LIEU_*/
+THU_S52_30/
+THU SUA/ban_sao/
+THU SUA/du_lieu/
+THU SUA/ket_qua/
+*.sqlite3
+*.sqlite3-*
+*.db
+*.log
+*nhat_ky*.txt
+link_hien_tai.txt
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.arw
+*.zip
+!TRANG/web/**/*.png
+!TRANG/web/**/*.jpg
+
+# rác máy
+__pycache__/
+*.pyc
+._*
+.DS_Store
+.khoa
+.venv/
+
+# bí mật + dữ liệu thử có tên khách
+MAY SUA/cau_hinh.json
+THU SUA/viec.json
