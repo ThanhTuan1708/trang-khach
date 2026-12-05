@@ -9,6 +9,8 @@ Khách xem / chọn / góp ý ảnh cưới → máy tự sửa bằng Loop Reto
 
 ## Cài lên máy Mac mới (người dùng đưa link GitHub cho Claude)
 GitHub CHỈ có mã + sổ. Ảnh khách, cơ sở dữ liệu, mật khẩu nằm trên ổ FLYCAM (`DU_LIEU/`, `ANH_GIAO/`), KHÔNG BAO GIỜ commit (xem `.gitignore`).
+Kho: https://github.com/ThanhTuan1708/trang-khach (RIÊNG TƯ). Thư mục TRANG KHACH trên ổ FLYCAM CŨNG là kho git này.
+- Có ổ (thường gặp): `cd "/Volumes/FLYCAM/2 CONG CU SU KIEN/CHIA SE QR/TRANG KHACH" && git pull`, rồi bỏ qua bước 1, ở bước 3 chạy tệp .command NGAY TRÊN Ổ (không cần TK_DU_LIEU).
 1. Tải mã: `git clone <link> ~/trang-khach` (kho riêng tư: cần đăng nhập GitHub, vd `gh auth login`, người dùng tự gõ).
 2. Cắm ổ FLYCAM, kiểm có `/Volumes/FLYCAM/2 CONG CU SU KIEN/CHIA SE QR/TRANG KHACH/DU_LIEU/trang_khach.sqlite3`.
 3. Chạy NỀN (giữ chạy, không chờ nó xong):

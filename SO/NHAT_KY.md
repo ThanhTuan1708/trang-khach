@@ -1,4 +1,10 @@
 # NHẬT KÝ (mới nhất ở trên)
+## TK-035 · 05/12/2026 12:56 · Mac làm máy chủ + mã lên GitHub
+- Vì sao: người dùng mang ổ FLYCAM sang Mac, muốn đưa link GitHub cho Claude ở Mac tự cài
+- Ở đâu: kho RIÊNG TƯ github.com/ThanhTuan1708/trang-khach (thư mục TRANG KHACH là kho git, tạo kho qua Chrome); .gitignore chặn ANH_GIAO, DU_LIEU*, ảnh, sqlite, nhật ký, MAY SUA/cau_hinh.json (khoá máy sửa), THU SUA/viec.json (tên khách trong đường dẫn); .gitattributes eol=lf; tệp .command chmod +x trong git; .command nhận TK_DU_LIEU + --du-lieu; kho.thu_muc_anh dò lại thư mục ảnh khi đổi máy; khach.html bỏ zmNet
+- Đã thử: thu.py 161/161; bash -n; soát git grep tên khách/khoá: sạch, 71 tệp; push main thành công, trang GitHub hiện Private
+- Chưa xong: CHƯA chạy thật trên Mac; zoom vẫn bản 2048 px (chờ người dùng chọn ảnh gốc)
+
 ## TK-034 · 05/12/2026 12:51 · Chuẩn bị chuyển ổ sang Mac làm máy chủ
 - Vì sao: người dùng mang ổ FLYCAM (exFAT) sang Mac
 - Ở đâu: 'CHAY TRANG KHACH TREN MAC.command' (python3.9+ -> venv ~/.venvs/trang-khach, Pillow/numpy/opencv-headless, cloudflared tải từ GitHub chỉ dùng khi codesign Developer ID Cloudflare, duong_dan.py sua, caffeinate -ims, máy chủ 127.0.0.1:8100 ghi nối nhật ký, đường hầm, in link vào DU_LIEU/link_hien_tai.txt, trap tắt cả khi đóng), 'HUONG DAN CHAY TREN MAC.txt'; kho.py: Kho.thu_muc_anh (dò lại thư mục ảnh theo đuôi đường dẫn khi ổ đổi máy), anh.nhap dùng nó; khach.html: BỎ zmNet — trước đó báo sai 'phóng to tải ảnh gốc': /tai thực ra trả bản 2048 px
